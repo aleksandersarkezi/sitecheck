@@ -75,3 +75,7 @@ www.{$ROOT_DOMAIN:aleksandersarkezi.com} {
 status.{$ROOT_DOMAIN:aleksandersarkezi.com} {
 	redir {$STATUS_PAGE_URL:https://aleksandersarkezi.com/} 302
 }
+
+# Extra sites from other stacks on this server (e.g. Grafana from
+# infra-platform's monitoring role). An empty directory is fine.
+import /etc/caddy/sites.d/*.caddy
