@@ -83,6 +83,29 @@ def test_api_check_rejects_bad_input(client, analyzer, host):
     assert analyzer.calls == []
 
 
+def test_api_check_has_no_cors_header_by_default(client):
+    response = client.get(
+        "/api/check", params={"host": "good.example"}, headers={"Origin": "https://home.example"}
+    )
+    assert "access-control-allow-origin" not in response.headers
+
+
+def test_home_origin_may_read_checks_and_errors(tmp_path, analyzer):
+    settings = Settings(
+        db_path=str(tmp_path / "t.db"),
+        rate_limit_per_minute=1,
+        home_origin="https://home.example",
+    )
+    client = TestClient(create_app(settings, analyzer=analyzer, resolver=resolver))
+    # Another site gets the same fixed value, so its browser blocks the read.
+    evil = {"Origin": "https://evil.example"}
+    for host, status in [("good.example", 200), ("localhost", 400), ("other.example", 429)]:
+        response = client.get("/api/check", params={"host": host}, headers=evil)
+        assert response.status_code == status
+        assert response.headers["access-control-allow-origin"] == "https://home.example"
+    assert "access-control-allow-origin" not in client.get("/api/monitored").headers
+
+
 def test_api_check_rejects_hosts_resolving_to_private_ip(client, analyzer):
     response = client.get("/api/check", params={"host": "internal.example"})
     assert response.status_code == 400
