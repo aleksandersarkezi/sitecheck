@@ -42,6 +42,8 @@ services:
       SITECHECK_MAX_CONCURRENT: ${SITECHECK_MAX_CONCURRENT:-4}
       # Used for the canonical link, sitemap and social preview image.
       SITECHECK_PUBLIC_URL: https://${SITE_DOMAIN}/
+      # The home page may read /api/check from its own script (CORS).
+      SITECHECK_HOME_ORIGIN: https://${ROOT_DOMAIN:-aleksandersarkezi.com}
       # Shown on the live status card ("running since deploy <commit>").
       SITECHECK_VERSION: ${IMAGE_TAG:-dev}
     # No "ports:" on purpose. Only Caddy can reach the app.

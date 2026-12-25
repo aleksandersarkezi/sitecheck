@@ -1,0 +1,7 @@
+@font-face{font-family:Archivo;font-weight:100 900;font-stretch:62% 125%;font-display:swap;src:url(fonts/archivo.woff2) format("woff2")}
+body{margin:0;background:#2b3134;color:#e4e8e7;font:400 1.125rem/1.55 Archivo,system-ui,sans-serif}
+main{min-height:100svh;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;padding:2rem clamp(1.25rem,4vw,4rem)}
+h1{margin:0 0 1rem;font-weight:900;font-size:clamp(2.2rem,6vw,4.5rem);line-height:1;letter-spacing:-.025em}
+p{margin:0;max-width:32rem}
+a{color:#a9b6ff;font-weight:650;text-underline-offset:.2em}
+:focus-visible{outline:3px solid #a9b6ff;outline-offset:3px}

@@ -21,3 +21,6 @@ data/
 *.db
 deploy/.env
 deploy/sites.txt
+
+# home page tooling
+node_modules/

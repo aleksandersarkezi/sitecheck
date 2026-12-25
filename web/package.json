@@ -1,0 +1,12 @@
+{
+  "name": "home-page-rack",
+  "private": true,
+  "license": "MIT",
+  "scripts": {
+    "build": "esbuild src/rack.js --bundle --minify --format=iife --target=es2020 --legal-comments=eof --outfile=../deploy/site/3d/rack.js"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2",
+    "three": "0.170.0"
+  }
+}

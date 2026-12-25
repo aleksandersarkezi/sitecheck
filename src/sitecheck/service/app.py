@@ -82,6 +82,7 @@ class Settings:
     max_concurrent_scans: int = 4
     scan_timeout: float = 8.0
     public_url: str | None = None
+    home_origin: str | None = None
     version: str = "dev"
 
     @classmethod
@@ -94,6 +95,7 @@ class Settings:
             max_concurrent_scans=int(env.get("SITECHECK_MAX_CONCURRENT", cls.max_concurrent_scans)),
             scan_timeout=float(env.get("SITECHECK_SCAN_TIMEOUT", cls.scan_timeout)),
             public_url=env.get("SITECHECK_PUBLIC_URL") or None,
+            home_origin=env.get("SITECHECK_HOME_ORIGIN") or None,
             version=env.get("SITECHECK_VERSION") or cls.version,
         )
 
@@ -230,6 +232,11 @@ def create_app(
     # Plain `def` endpoints: FastAPI runs them in a thread pool, which is what
     # we want for the blocking socket/httpx calls inside analyze().
 
+    # Lets the owner's home page read check results from its own script. One
+    # fixed origin, never "*", and only on /api/check. The rate limit still
+    # counts per visitor.
+    cors = {"Access-Control-Allow-Origin": settings.home_origin} if settings.home_origin else {}
+
     @app.get("/healthz")
     def healthz() -> dict:
         store.latest_all()  # fails loudly if the database is unreadable
@@ -242,8 +249,8 @@ def create_app(
         try:
             result, cached = run_check(host, client_ip(request))
         except CheckError as exc:
-            return JSONResponse({"error": exc.message}, status_code=exc.status)
-        return JSONResponse({**result, "cached": cached})
+            return JSONResponse({"error": exc.message}, status_code=exc.status, headers=cors)
+        return JSONResponse({**result, "cached": cached}, headers=cors)
 
     @app.get("/api/monitored")
     def api_monitored() -> list[dict]:
