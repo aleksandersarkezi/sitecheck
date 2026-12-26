@@ -12,6 +12,7 @@ committed, so the server and the deploy workflow need no Node.
 - `deploy/site/index.html`: the whole page, all text is real HTML. Without WebGL or JavaScript it still reads fine.
 - `deploy/site/3d/boot.js`: the boot screen. Loaded in `<head>` without `defer` so it is there from the first paint. Plays once per tab, a click, Escape, Enter or Space skips it.
 - `deploy/site/3d/rack.css`, `404.css`: styles.
+- `deploy/site/3d/nav.js`: marks the top bar link of the section in view (`aria-current`). Works without WebGL, no build step.
 - `web/src/rack.js`: rack, camera, animations, live check, simulations.
 
 ## How the script works
