@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import httpx
 
-from .fetcher import USER_AGENT
+from .fetcher import USER_AGENT, get_headers
 
 
 def check_https_redirect(
@@ -17,12 +17,11 @@ def check_https_redirect(
     http_url = f"http://{host}"
     try:
         with httpx.Client(
-            follow_redirects=True,
             timeout=timeout,
             headers={"User-Agent": USER_AGENT},
             transport=transport,
         ) as client:
-            response = client.get(http_url)
+            response = get_headers(client, http_url, deadline=2 * timeout)
     except httpx.HTTPError as exc:
         return None, f"could not check HTTP redirect: {exc}"
 

@@ -120,6 +120,10 @@ services:
         max-size: "10m"
         max-file: "3"
     networks: [backend]
+    deploy:
+      resources:
+        limits:
+          memory: 512m
 
 volumes:
   app_data:

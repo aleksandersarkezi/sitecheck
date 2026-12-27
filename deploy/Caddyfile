@@ -53,7 +53,11 @@
 	@pages not path /3d/fonts/* /3d/facets.jpg /3d/portrait.jpg /og-rack.jpg /favicon.svg /me.jpg
 	header @pages Cache-Control "no-cache"
 
-	file_server
+	# Scripts and CSS are compressed once at deploy time (deploy.yml) instead of
+	# again for every visitor; rack.js alone cost most of the CPU per visit.
+	file_server {
+		precompressed zstd gzip
+	}
 
 	handle_errors {
 		rewrite * /404.html
