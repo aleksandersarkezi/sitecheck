@@ -96,6 +96,14 @@ jobs:
           # can't receive the deploy.
           printf '%s\n' "$KNOWN_HOSTS" > ~/.ssh/known_hosts
 
+      # Caddy serves these instead of compressing on every request. index.html is
+      # left out on purpose: deploy.sh edits it on the server.
+      - name: Precompress scripts and CSS
+        if: steps.secrets.outputs.ready == 'true'
+        run: |
+          find deploy/site -type f \( -name '*.js' -o -name '*.css' -o -name '*.svg' \) \
+            -exec gzip -9 -k -n {} \; -exec zstd -19 -q -k {} \;
+
       - name: Upload stack files and roll out
         if: steps.secrets.outputs.ready == 'true'
         env:

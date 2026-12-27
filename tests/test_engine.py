@@ -72,3 +72,33 @@ def test_analyze_unreachable_host(mock_good_tls):
     assert "DNS" in report.fetch_error
     assert report.score == 0
     assert report.grade == "F"
+
+
+class _UnreadableBody(httpx.SyncByteStream):
+    """A body that fails the test if anything tries to read it."""
+
+    def __iter__(self):
+        raise AssertionError("response body must not be read")
+
+
+def test_analyze_never_reads_bodies(mock_good_tls):
+    """Checks use headers only, also on a redirect."""
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        if request.url.scheme == "http":
+            location = {"location": "https://example.com/"}
+            return httpx.Response(301, headers=location, stream=_UnreadableBody())
+        return httpx.Response(200, stream=_UnreadableBody())
+
+    report = analyze("example.com", transport=httpx.MockTransport(handler))
+
+    assert report.fetch_error is None
+    assert report.status_code == 200
+    assert report.redirects_to_https is True
+
+
+def test_redirect_loop_is_an_error(mock_good_tls):
+    transport = httpx.MockTransport(
+        lambda request: httpx.Response(302, headers={"location": str(request.url)})
+    )
+    assert analyze("example.com", transport=transport).fetch_error is not None
