@@ -14,7 +14,7 @@ GOOD_TLS = TlsInfo(valid=True, issuer="Let's Encrypt", days_to_expiry=60, tls_ve
 
 @pytest.fixture
 def mock_good_tls(monkeypatch):
-    monkeypatch.setattr("sitecheck.engine.check_tls", lambda host, timeout=10.0: GOOD_TLS)
+    monkeypatch.setattr("sitecheck.engine.check_tls", lambda host, **kwargs: GOOD_TLS)
 
 
 def test_analyze_well_configured_site(mock_good_tls):

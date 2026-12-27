@@ -175,7 +175,7 @@ def test_guarded_transport_allows_public_redirects():
 def test_analyze_with_guard_reports_blocked_redirect_as_fetch_error(monkeypatch):
     monkeypatch.setattr(
         "sitecheck.engine.check_tls",
-        lambda host, timeout=10.0: TlsInfo(valid=True, days_to_expiry=60, tls_version="TLSv1.3"),
+        lambda host, **kwargs: TlsInfo(valid=True, days_to_expiry=60, tls_version="TLSv1.3"),
     )
 
     def handler(request: httpx.Request) -> httpx.Response:

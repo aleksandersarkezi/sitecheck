@@ -4,11 +4,15 @@ from __future__ import annotations
 
 import httpx
 
+from .deadline import Deadline
 from .fetcher import USER_AGENT, get_headers
 
 
 def check_https_redirect(
-    host: str, timeout: float = 10.0, transport: httpx.BaseTransport | None = None
+    host: str,
+    deadline: Deadline,
+    timeout: float = 10.0,
+    transport: httpx.BaseTransport | None = None,
 ) -> tuple[bool | None, str]:
     """Return (redirected, message) describing whether http:// upgrades to https://.
 
@@ -21,7 +25,7 @@ def check_https_redirect(
             headers={"User-Agent": USER_AGENT},
             transport=transport,
         ) as client:
-            response = get_headers(client, http_url, deadline=2 * timeout)
+            response = get_headers(client, http_url, deadline)
     except httpx.HTTPError as exc:
         return None, f"could not check HTTP redirect: {exc}"
 
