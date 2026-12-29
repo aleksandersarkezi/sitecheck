@@ -1,5 +1,5 @@
 // Marks the top bar link of the section in view. A section without its own link counts to the last one before it:
-// netscan to Projects, skills to Experience, Serve, Watch and Break it to Infrastructure.
+// netscan to Projects, skills to Experience, Serve, Watch and Break it to Server.
 (function(){
  if(!('IntersectionObserver' in self))return;
  var secs=[].slice.call(document.querySelectorAll('main section')),links=[].slice.call(document.querySelectorAll('#bar nav a')),inView=new Set(),last=null;
