@@ -17,6 +17,7 @@ committed, so the server and the deploy workflow need no Node.
 
 ## How the script works
 - Each `<section>` has a camera keyframe in `KEY`, looked up by section id. Adding or removing a section means adding or removing its key.
+- On phones the first section shows the text first and the rack below it. `riseY` moves the rack up with the page until it reaches its usual place in the upper half.
 - `build('midnight')` makes the cabinet. `STY` also holds `graphite` and `silver`.
 - Rack units are made with `unit(id, height, sectionToOpen, tooltip, colours, drawFace)`, top to bottom. A unit whose id equals a section id slides out in that section.
 - `LANES` holds the Ship / Serve / Watch steps, used for both the HTML lists and the 3D slabs.

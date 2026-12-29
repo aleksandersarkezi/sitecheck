@@ -9,7 +9,7 @@
 <meta name="theme-color" content="#2b3134">
 <meta property="og:type" content="profile">
 <meta property="og:title" content="Aleksander Šarkezi">
-<meta property="og:description" content="IT student in Murska Sobota, Slovenia, working toward DevOps and infrastructure.">
+<meta property="og:description" content="IT student in Murska Sobota, Slovenia. I build, deploy and run small services on my own Linux server.">
 <meta property="og:url" content="https://aleksandersarkezi.com/">
 <meta property="og:image:alt" content="Aleksander Šarkezi, IT student, next to a 3D server rack">
 <meta property="og:image" content="https://aleksandersarkezi.com/og-rack.jpg">
@@ -30,7 +30,7 @@
 <div class="boot" aria-hidden="true"><i></i><i></i><div><ol id="bootlog"></ol><p id="bootcount">000</p></div></div>
 <header id="bar">
  <a class="mark" href="#top" aria-label="Aleksander Šarkezi, back to top">AŠ</a>
- <nav><a href="#sitecheck">Projects</a><a href="#ship"><span>Infra<span class="long">structure</span></span></a><a href="#experience">Experience</a><a href="#contact">Contact</a></nav>
+ <nav><a href="#sitecheck">Projects</a><a href="#experience">Experience</a><a href="#ship"><span>Infra<span class="long">structure</span></span></a><a href="#contact">Contact</a></nav>
 </header>
 <canvas id="c" aria-hidden="true"></canvas>
 <svg id="hud" aria-hidden="true"></svg>
@@ -40,11 +40,13 @@
  <img class="me" src="/3d/portrait.jpg" width="640" height="800" alt="Aleksander Šarkezi">
  <p class="place">IT student in Murska Sobota, Slovenia</p>
  <h1 aria-label="Aleksander Šarkezi"><span class="a" aria-hidden="true">Aleksander</span><span class="b" aria-hidden="true">Šarkezi</span></h1>
- <p class="role">Working toward DevOps and infrastructure. Open to student work and junior roles.</p>
+ <p class="role">I build, deploy and run small services on my own Linux server. Open to student work and junior DevOps roles.</p>
+ <p class="btns"><a class="btn" href="#sitecheck">See projects</a><a class="btn alt" href="#contact">Contact me</a></p>
+</div>
  <div class="pull"><button id="apart" class="alt" type="button" aria-pressed="false">Take the rack apart</button><p class="hint">Or press and hold the rack. Drag to turn it, click a machine to open it.</p></div>
-</div></div></section>
+</div></section>
 
-<section id="about" class="ink" aria-label="About"><div class="in"><div class="pad"><p>I like the part of software that happens after the code is written: getting it onto a server, keeping it secure and knowing when it breaks. Everything on this page runs on a server I set up and look after myself.</p></div></div></section>
+<section id="about" class="ink" aria-label="About"><div class="in"><div class="pad"><p>I like the part of software that happens after the code is written: getting it onto a server, keeping it secure and knowing when it breaks. This page and sitecheck both run that way, and further down you can see how.</p></div></div></section>
 
 <section id="sitecheck" class="alt"><div class="in"><div class="pad">
  <h2>sitecheck</h2>
@@ -61,13 +63,39 @@
 <section id="netscan" class="blue"><div class="in"><div class="pad">
  <h2>netscan</h2>
  <p>An asynchronous network scanner for the command line. TCP connect scans without root, host discovery, banner grabbing for HTTP, SSH, FTP and SMTP, and export to JSON, CSV or XML. Takes single IPs, CIDR ranges or hostnames, with limits on speed and parallel connections.</p>
- <p class="mut">Python, asyncio</p>
+ <pre class="out" tabindex="0" role="region" aria-label="Example netscan output">$ netscan 127.0.0.1 -p 22,80,8080 --no-discovery
+
+Port  Proto  Service      Version / Banner
+8080  tcp    HTTP Server  SimpleHTTP/0.6
+
+Hosts up 1 / 1</pre>
+ <p class="mut">Python, asyncio. Output shortened.</p>
  <p class="links"><a href="https://github.com/aleksandersarkezi/netscan">Source code</a></p>
+</div></div></section>
+
+<section id="experience"><div class="in"><div class="pad">
+ <h2>Experience</h2>
+ <ol class="rows">
+ <li><p class="when">Jan – Mar 2026</p><h3>Practical training, Murska Sobota Grammar School <span class="sl" lang="sl">(Gimnazija Murska Sobota)</span></h3><p>Looked after the school's computers and network, moved and terminated network hardware in the server room, and built a web application with its own database and admin access.</p></li>
+ <li><p class="when">Oct 2025 – now</p><h3>Student, Computer Science and Informatics <span class="sl" lang="sl">(Računalništvo in informatika)</span></h3><p>Higher Vocational College Murska Sobota <span lang="sl">(Ekonomska šola Murska Sobota, Višja strokovna šola)</span>. Programming in C# and C++, databases, computer networks and Linux.</p></li>
+ </ol>
+</div></div></section>
+
+<section id="skills" class="alt"><div class="in"><div class="pad">
+ <h2>What I work with</h2>
+ <dl class="rows">
+ <div><dt>Infrastructure</dt><dd>Linux servers, Docker and Docker Compose, Caddy, Let's Encrypt, SSH hardening, firewalls, Cloudflare DNS</dd></div>
+ <div><dt>Automation</dt><dd>GitHub Actions, Git, automated tests, deploys with rollback</dd></div>
+ <div><dt>Learning now</dt><dd>Kubernetes: deployments, probes, rolling updates and autoscaling on a local kind cluster</dd></div>
+ <div><dt>Networks</dt><dd>IPv4 and IPv6, subnetting, VLANs, Cisco switch configuration</dd></div>
+ <div><dt>Programming</dt><dd>Python, C#, C++, SQL, HTML, CSS, JavaScript</dd></div>
+ <div><dt>Languages</dt><dd>Slovenian (native), English</dd></div>
+ </dl>
 </div></div></section>
 
 <section id="ship" class="black"><div class="in"><div class="pad">
  <h2>Ship</h2>
- <p>Everything on this page, sitecheck included, runs on one server I set up and look after myself. Three paths keep it going. This one gets new code onto it.</p>
+ <p>One server runs everything here, and I set it up and look after it myself. Three paths keep it going. This one gets new code onto it.</p>
  <ol class="flow" id="f0"></ol>
  <div class="btns"><button id="push" type="button">git push</button><button id="broken" class="alt" type="button">Push a broken build</button></div>
  <p class="mut" id="say" role="status">Simulation. Push something and follow it into the rack.</p>
@@ -94,26 +122,6 @@
  <div class="btns" id="kill"><button type="button" data-c="app">Kill app</button><button class="alt" type="button" data-c="monitor">Kill monitor</button><button class="alt" type="button" data-c="caddy">Kill caddy</button></div>
  <ol class="flow" id="f3"></ol>
  <p class="mut" id="fell" role="status">Simulation. Only the rack on this page breaks, the real server keeps running.</p>
-</div></div></section>
-
-<section id="experience"><div class="in"><div class="pad">
- <h2>Experience</h2>
- <ol class="rows">
- <li><p class="when">Jan – Mar 2026</p><h3>Practical training, Gimnazija Murska Sobota</h3><p>Looked after the school's computers and network, moved and terminated network hardware in the server room, and built a web application with its own database and admin access.</p></li>
- <li><p class="when">Oct 2025 – now</p><h3>Student, Računalništvo in informatika</h3><p>Višja strokovna šola, Ekonomska šola Murska Sobota. Programming in C# and C++, databases, computer networks and Linux.</p></li>
- </ol>
-</div></div></section>
-
-<section id="skills" class="alt"><div class="in"><div class="pad">
- <h2>What I work with</h2>
- <dl class="rows">
- <div><dt>Infrastructure</dt><dd>Linux servers, Docker and Docker Compose, Caddy, Let's Encrypt, SSH hardening, firewalls, Cloudflare DNS</dd></div>
- <div><dt>Automation</dt><dd>GitHub Actions, Git, automated tests, deploys with rollback</dd></div>
- <div><dt>Learning now</dt><dd>Kubernetes: deployments, probes, rolling updates and autoscaling on a local kind cluster</dd></div>
- <div><dt>Networks</dt><dd>IPv4 and IPv6, subnetting, VLANs, Cisco switch configuration</dd></div>
- <div><dt>Programming</dt><dd>Python, C#, C++, SQL, HTML, CSS, JavaScript</dd></div>
- <div><dt>Languages</dt><dd>Slovenian (native), English</dd></div>
- </dl>
 </div></div></section>
 
 <section id="contact" class="ink"><div class="in"><div class="pad">
