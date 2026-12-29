@@ -1,6 +1,7 @@
 // The boot screen from the current site: a deploy log and a counter, then the screen splits and the rack powers on.
 // Runs in <head> before first paint. Once per browser tab, never with reduced motion.
 (function(){
+ document.documentElement.classList.add('js'); // the phone menu needs JavaScript, without it the links stay in the bar
  var root=document.documentElement,isReady=false,isOpen=true,waiting=[];
  var TIME=1700,LIMIT=6000;
  var STEPS=['git push origin main','ci: lint, tests, docker smoke test',function(){var a=document.querySelector('#stamp a');return 'image: ghcr.io/aleksandersarkezi/sitecheck:'+(a?'sha-'+a.textContent.trim():'latest')},'deploy: health check passed','caddy: serving aleksandersarkezi.com','rack: power on'];

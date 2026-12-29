@@ -29,8 +29,9 @@
 <body>
 <div class="boot" aria-hidden="true"><i></i><i></i><div><ol id="bootlog"></ol><p id="bootcount">000</p></div></div>
 <header id="bar">
- <a class="mark" href="#top" aria-label="Aleksander Šarkezi, back to top">AŠ</a>
- <nav><a href="#sitecheck">Projects</a><a href="#experience">Experience</a><a href="#ship">Server</a><a href="#contact">Contact</a></nav>
+ <a class="mark" href="/" aria-label="Aleksander Šarkezi, home">Aleksander Šarkezi</a>
+ <button id="burger" type="button" aria-expanded="false" aria-controls="menu" aria-label="Menu"><i></i></button>
+ <nav id="menu" aria-label="Main"><a href="#sitecheck">Projects</a><a href="#experience">Experience</a><a href="#ship">Server</a><a href="#contact">Contact</a></nav>
 </header>
 <canvas id="c" aria-hidden="true"></canvas>
 <svg id="hud" aria-hidden="true"></svg>
@@ -43,7 +44,7 @@
  <p class="role">I build, deploy and run small services on my own Linux server. Open to student work and junior DevOps roles.</p>
  <p class="btns"><a class="btn" href="#sitecheck">See projects</a><a class="btn alt" href="#contact">Contact me</a></p>
 </div>
- <div class="pull"><button id="apart" class="alt" type="button" aria-pressed="false">Take the rack apart</button><p class="hint">Or press and hold the rack. Drag to turn it, click a machine to open it.</p></div>
+ <div class="pull"><button id="apart" class="alt" type="button" aria-pressed="false">Take the rack apart</button><p class="hint">Or press and hold the rack. Drag to turn it, <span class="mouse">click</span><span class="touch">tap</span> a machine to open it.</p></div>
 </div></section>
 
 <section id="about" class="ink" aria-label="About"><div class="in"><div class="pad"><p>I like the part of software that happens after the code is written: getting it onto a server, keeping it secure and knowing when it breaks. This page and sitecheck both run that way, and further down you can see how.</p></div></div></section>
@@ -125,7 +126,7 @@ Hosts up 1 / 1</pre>
 </div></div></section>
 
 <section id="contact" class="ink"><div class="in"><div class="pad">
- <h2>Write to me</h2>
+ <h2>Hiring a junior? Write to me</h2>
  <a class="mail" href="mailto:contact@aleksandersarkezi.com">contact@aleksandersarkezi.com</a>
  <p class="links"><a href="https://www.linkedin.com/in/aleksandersarkezi">LinkedIn</a><a href="https://github.com/aleksandersarkezi">GitHub</a><a href="https://status.aleksandersarkezi.com">Uptime</a></p>
  <p class="mut">Murska Sobota, <span id="clock"></span></p>
