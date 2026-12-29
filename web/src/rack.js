@@ -307,10 +307,14 @@ const lanes=LANES.map((l,i)=>{const g=new THREE.Group();g.rotation.y=[Math.PI/2,
 
 // ---- camera keyframes, one per section: target, yaw, pitch, box that must fit
 const uy=id=>units[id].y, T=Math.PI*2;
-const KEY={top:[[-.45,4,0],-.5,.13,8.6,9.4],about:[[.4,4.5,.6],-.62,.2,11.4,11.6],sitecheck:[[-.1,uy('sitecheck'),3.4],.3,.2,6.3,3.4],netscan:[[-.1,uy('netscan'),3.4],.12,.3,6.3,3.4],ship:[[0,4.1,0],Math.PI/2+.16,.06,8.3,9],serve:[[0,4.1,0],Math.PI+.16,.06,8.3,9],watch:[[0,4.1,0],Math.PI*1.5-.16,.06,8.3,9],break:[[0,4.1,0],T-.42,.1,8.3,9.4],experience:[[.2,7.1,2.4],T+.42,.34,6.4,3.8],skills:[[0,4.2,0],T-.55,.55,8.6,9.6],contact:[[0,4.1,0],T-.5,.02,7.8,9.4]};
-const keys=secs.map(s=>KEY[s.id]);let W,H,narrow,anch=[];
+const KEY={top:[[-.45,4,0],-.5,.13,8.6,9.4],about:[[.4,4.5,.6],-.62,.2,11.4,11.6],sitecheck:[[-.1,uy('sitecheck'),3.4],.3,.2,6.3,3.4],netscan:[[-.1,uy('netscan'),3.4],.12,.3,6.3,3.4],ship:[[0,4.1,0],Math.PI/2+.16,.06,8.3,9],serve:[[0,4.1,0],Math.PI+.16,.06,8.3,9],watch:[[0,4.1,0],Math.PI*1.5-.16,.06,8.3,9],break:[[0,4.1,0],T-.42,.1,8.3,9.4],experience:[[.2,7.1,2.4],.42,.34,6.4,3.8],skills:[[0,4.2,0],-.55,.55,8.6,9.6],contact:[[0,4.1,0],T-.5,.02,7.8,9.4]};
+const keys=secs.map(s=>KEY[s.id]);let W,H,narrow,anch=[],stage=0;
+// the rack scrolls up with the page until it reaches its usual place in the upper half, then it stays there
+const riseY=()=>Math.min(H*.21,H/2-(stage-scrollY));
 let quality=1;const measure=()=>{W=innerWidth;H=cv.clientHeight;narrow=W<=820;R.setPixelRatio(Math.min(devicePixelRatio,narrow?1.75:2)*quality);R.setSize(W,H,false);cam.aspect=W/H;
- if(narrow)cam.setViewOffset(W,H,0,H*.21,W,H);else cam.setViewOffset(W,H,-W*.235,-24,W,H);
+ // on phones the first section starts with the text, stage is the middle of the free space under it
+ if(narrow){const a=$('intro').getBoundingClientRect().bottom,b=document.querySelector('#top .pull').getBoundingClientRect().top;stage=(a+b)/2+scrollY}
+ if(narrow)cam.setViewOffset(W,H,0,riseY(),W,H);else cam.setViewOffset(W,H,-W*.235,-24,W,H);
  anch=secs.map(s=>{const r=s.getBoundingClientRect(),t=r.top+scrollY;return narrow?t:Math.min(t+(r.height-H)/2,s.querySelector('.pad').getBoundingClientRect().top+scrollY-76)});anch[0]=0;const mxs=document.documentElement.scrollHeight-H;anch=anch.map(a=>Math.min(a,mxs))};
 const fit=(w,h)=>{const t=Math.tan(cam.fov*Math.PI/360);return Math.max(h/2/t/(narrow?.42:.85),w/2/(t*cam.aspect)/(narrow?.92:.47))};
 const ro=new ResizeObserver(measure);ro.observe(document.body);addEventListener('resize',measure);measure();
@@ -396,7 +400,7 @@ function frameAt(dt){clock+=dt;if(boot>=0&&!curtain)booting(dt);const still=redu
   const f=u.fly||0,q=FAR[i],bob=Math.sin(clock*.9+i*1.3);
   u.g.position.set(q[0]*f,u.y+(q[1]+bob*.18)*f+bob*.035*open,u.out+q[2]*f);u.g.rotation.set(q[3]*f,(q[4]+bob*.08)*f+Math.sin(clock*.6+i)*.018*open,0);
   const g=Math.min(1,u.out*1.5)*(1-f)*u.pw*(.86+.14*Math.sin(clock*2+i));u.edge.visible=g>.01;u.edge.material.opacity=g*.85});
- if(!narrow){const o=-W*(.235-.065*open*(calm&&step2>.01?step2:1-held));if(Math.abs(cam.view.offsetX-o)>.2){cam.view.offsetX=o;cam.updateProjectionMatrix()}}
+ if(!narrow){const o=-W*(.235-.065*open*(calm&&step2>.01?step2:1-held));if(Math.abs(cam.view.offsetX-o)>.2){cam.view.offsetX=o;cam.updateProjectionMatrix()}}else{const o=riseY();if(Math.abs(cam.view.offsetY-o)>.2){cam.view.offsetY=o;cam.updateProjectionMatrix()}}
  const v=still?0:Math.max(-1,Math.min(1,(where()-pos)*1.2));roll+=(v*.028-roll)*ease(5);if(!still)airing(dt,v*.5);
  run.flash=Math.max(0,run.flash-dt*.7);
  const dead=fail.on&&boot<0?units[FAILS[fail.on].unit]:null,ft=fail.t,down=dead&&ft<UP;
