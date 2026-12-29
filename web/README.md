@@ -12,13 +12,15 @@ committed, so the server and the deploy workflow need no Node.
 - `deploy/site/index.html`: the whole page, all text is real HTML. Without WebGL or JavaScript it still reads fine.
 - `deploy/site/3d/boot.js`: the boot screen. Loaded in `<head>` without `defer` so it is there from the first paint. Plays once per tab, a click, Escape, Enter or Space skips it.
 - `deploy/site/3d/rack.css`, `404.css`: styles.
-- `deploy/site/3d/nav.js`: marks the top bar link of the section in view (`aria-current`). Works without WebGL, no build step.
+- `deploy/site/3d/nav.js`: the menu button on phones, hides the top bar while scrolling down on wide screens, and marks the top bar link of the section in view (`aria-current`). Works without WebGL, no build step.
 - `deploy/site/3d/contact.js`: the "Copy address" button next to the mail link.
 - `web/src/rack.js`: rack, camera, animations, live check, simulations.
 
 ## How the script works
 - Each `<section>` has a camera keyframe in `KEY`, looked up by section id. Adding or removing a section means adding or removing its key.
-- On phones the first section shows the text first and the rack below it. `riseY` moves the rack up with the page until it reaches its usual place in the upper half.
+- On phones (up to 820px) the canvas is a strip at the bottom of the screen, `--dock` in `rack.css`, and the text scrolls above it. `rack.js` sets the `dock` class and removes it when WebGL fails.
+- `--w` in `rack.css` is the widest the page gets (90rem, 1440px). Text, top bar and rack all follow it, `rack.js` reads it as `F0`.
+- `nudging` slides the sitecheck unit out once, a few seconds after the start, as a hint that machines can be clicked.
 - `build('midnight')` makes the cabinet. `STY` also holds `graphite` and `silver`.
 - Rack units are made with `unit(id, height, sectionToOpen, tooltip, colours, drawFace)`, top to bottom. A unit whose id equals a section id slides out in that section.
 - `LANES` holds the Ship / Serve / Watch steps, used for both the HTML lists and the 3D slabs.
