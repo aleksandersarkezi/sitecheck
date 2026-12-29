@@ -11,6 +11,7 @@ import socket
 import ssl
 from datetime import UTC, datetime
 
+from .deadline import Deadline
 from .models import TlsInfo
 
 EXPIRY_WARNING_DAYS = 14
@@ -18,11 +19,15 @@ EXPIRY_WARNING_DAYS = 14
 _CERT_DATE_FORMAT = "%b %d %H:%M:%S %Y %Z"
 
 
-def check_tls(host: str, port: int = 443, timeout: float = 10.0) -> TlsInfo:
+def check_tls(
+    host: str, port: int = 443, timeout: float = 10.0, deadline: Deadline | None = None
+) -> TlsInfo:
     """Connect to `host`:`port` and inspect its TLS certificate."""
     context = ssl.create_default_context()
     try:
         with socket.create_connection((host, port), timeout=timeout) as sock:
+            if deadline is not None:
+                deadline.watch(sock)
             with context.wrap_socket(sock, server_hostname=host) as tls_sock:
                 cert = tls_sock.getpeercert()
                 tls_version = tls_sock.version()
