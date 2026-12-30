@@ -66,7 +66,6 @@ if [[ -e "$OLD" ]]; then
   find "$STACK/site" -type d -exec chmod 755 {} + -o -type f -exec chmod 644 {} +
   chmod 644 "$STACK/docker-compose.yml" "$STACK/Caddyfile" "$STACK/sites.txt"
   sed -i "s#$OLD\b#$STACK#g" "$STACK/.env"
-  rm -f "$STACK/deploy.sh" "$STACK/.caddyfile.sha256"
 fi
 cd "$STACK"
 docker compose up -d < /dev/null
@@ -121,4 +120,5 @@ for _ in $(seq 1 15); do
 done
 [[ "$ok" == yes ]] || { echo "https://$domain/ does not answer" >&2; exit 1; }
 done_all=yes
+rm -f "$STACK/deploy.sh" "$STACK/.caddyfile.sha256"
 echo "DONE: $domain answers, the deploy key is restricted, deploy is out of the docker group."
