@@ -32,6 +32,9 @@ jobs:
       - name: Run tests
         run: pytest -q
 
+      - name: Check the server scripts
+        run: shellcheck deploy/*.sh
+
   docker:
     # Build the production image and make sure it actually starts and answers
     # its health check. Catches Dockerfile mistakes before they reach the server.

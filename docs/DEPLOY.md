@@ -67,10 +67,10 @@ dpkg-reconfigure -plow unattended-upgrades
 
 ```bash
 curl -fsSL https://get.docker.com | sh
-usermod -aG docker deploy
 ```
 
-Log out and back in as `deploy` so the group change applies.
+Don't add `deploy` to the `docker` group: it equals root without a password.
+Use `sudo docker` instead.
 
 ### Block the cloud metadata endpoint for containers
 
@@ -95,12 +95,12 @@ get a certificate once DNS points at the server.
 As `deploy`:
 
 ```bash
-mkdir -p ~/sitecheck && cd ~/sitecheck
+sudo mkdir -p /opt/sitecheck/sites.d && cd /opt/sitecheck
 ```
 
-Copy `deploy/docker-compose.yml`, `deploy/Caddyfile`, `deploy/deploy.sh`,
+Copy `deploy/docker-compose.yml`, `deploy/Caddyfile`, `deploy/site/`,
 `deploy/.env.example` and `deploy/sites.example.txt` from the repo into this
-folder (the deploy workflow keeps the first three up to date afterwards), then:
+folder. Everything in it belongs to root. Then, with `sudo`:
 
 ```bash
 cp .env.example .env
@@ -141,6 +141,21 @@ environment secrets:
 Pinning the host key means a deploy will refuse to talk to a server that isn't
 yours, instead of trusting whatever answers on first connect.
 
+Then restrict that key and install the server scripts (it also puts the sudo
+rule in place, and needs a password on the `deploy` account first:
+`sudo passwd deploy`):
+
+```bash
+SHA=$(curl -fsS -H 'Accept: application/vnd.github.sha' https://api.github.com/repos/aleksandersarkezi/sitecheck/commits/main)
+curl -fsS -o setup.sh "https://raw.githubusercontent.com/aleksandersarkezi/sitecheck/$SHA/deploy/setup.sh"
+sudo bash setup.sh "$SHA"
+```
+
+From then on the key can run only `sitecheck-deploy`, which accepts an image tag
+and the static site. A leaked key can't open a shell, forward ports, or change
+the compose file, the Caddyfile or the script itself. sudo asks for a password
+for everything else.
+
 Delete `sitecheck_deploy` from your computer afterwards, or keep it in a
 password manager.
 
@@ -160,20 +175,26 @@ It should get an A.
 ## Day-to-day
 
 ```bash
-cd ~/sitecheck
-docker compose ps                     # status + health
-docker compose logs -f app            # web logs
-docker compose logs -f monitor        # monitor runs and alerts
-docker compose logs -f caddy          # access logs, certificate renewals
-bash deploy.sh sha-1a2b3c4            # roll back to an older build
-docker compose exec monitor sitecheck-monitor --watchlist /config/sites.txt --db /data/sitecheck.db
+cd /opt/sitecheck                     # .env is readable by root only, hence sudo
+sudo docker compose ps                     # status + health
+sudo docker compose logs -f app            # web logs
+sudo docker compose logs -f monitor        # monitor runs and alerts
+sudo docker compose logs -f caddy          # access logs, certificate renewals
+sudo sitecheck-deploy sha-1a2b3c4     # roll back to an older build
+sudo sitecheck-update                 # apply docker-compose.yml and Caddyfile from git
+sudo docker compose exec monitor sitecheck-monitor --watchlist /config/sites.txt --db /data/sitecheck.db
                                       # force a monitor run now
 ```
+
+Deploys publish the image and the static site on their own. Changes to
+`docker-compose.yml`, `Caddyfile` or the server scripts wait for
+`sudo sitecheck-update`, which shows the diff and asks first; until then the
+Deploy job shows a warning.
 
 Metrics are available only from the server itself:
 
 ```bash
-docker compose exec app python -c "import urllib.request;print(urllib.request.urlopen('http://127.0.0.1:8000/metrics').read().decode())"
+sudo docker compose exec app python -c "import urllib.request;print(urllib.request.urlopen('http://127.0.0.1:8000/metrics').read().decode())"
 ```
 
 ### Backups
@@ -181,8 +202,8 @@ docker compose exec app python -c "import urllib.request;print(urllib.request.ur
 All state is one SQLite file in the `app_data` volume:
 
 ```bash
-docker compose exec app python -c "import sqlite3;s=sqlite3.connect('/data/sitecheck.db');d=sqlite3.connect('/data/backup.db');s.backup(d)"
-docker compose cp app:/data/backup.db ./backup-$(date +%F).db
+sudo docker compose exec app python -c "import sqlite3;s=sqlite3.connect('/data/sitecheck.db');d=sqlite3.connect('/data/backup.db');s.backup(d)"
+sudo docker compose cp app:/data/backup.db ./backup-$(date +%F).db
 ```
 
 Caddy's certificates live in the `caddy_data` volume. Don't delete it, or
