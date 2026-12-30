@@ -61,6 +61,9 @@ jobs:
             org.opencontainers.image.revision=${{ env.COMMIT }}
           cache-from: type=gha
           cache-to: type=gha,mode=max
+          # List of every package in the image, stored next to it in GHCR. Answers
+          # "do we run the package that was just compromised?" without a server login.
+          sbom: true
 
   deploy:
     needs: build
