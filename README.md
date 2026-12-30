@@ -142,7 +142,8 @@ Everything runs from one Docker image with Docker Compose on a single VPS.
 GitHub Actions lints, tests and smoke-tests the image on every push; when
 `main` is green it builds the image, pushes it to GitHub Container Registry
 and deploys it over SSH. If the new version fails its health check, the
-deploy script rolls back to the previous image on its own.
+deploy script rolls back to the previous image on its own. The deploy key can run
+only that script, so a leaked key can't get a shell on the server.
 
 Full server setup, step by step: [docs/DEPLOY.md](docs/DEPLOY.md).
 
