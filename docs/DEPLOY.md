@@ -197,6 +197,18 @@ Metrics are available only from the server itself:
 sudo docker compose exec app python -c "import urllib.request;print(urllib.request.urlopen('http://127.0.0.1:8000/metrics').read().decode())"
 ```
 
+### What is inside an image (SBOM)
+
+Every image carries a list of its packages, made at build time. To search it
+for one package:
+
+```bash
+sudo docker buildx imagetools inspect ghcr.io/aleksandersarkezi/sitecheck:latest \
+  --format '{{ range .SBOM.SPDX.packages }}{{ .name }} {{ .versionInfo }}{{ println }}{{ end }}' | sort -u | grep -i openssl
+```
+
+Packages of the server itself: `dpkg -l | grep openssl`.
+
 ### Backups
 
 All state is one SQLite file in the `app_data` volume:
