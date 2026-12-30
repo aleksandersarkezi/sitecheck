@@ -45,6 +45,7 @@
  <p class="role">I build, deploy and run small services on my own Linux server. Open to student work and junior DevOps roles.</p>
  <p class="btns"><a class="btn" href="#sitecheck">See projects</a><a class="btn alt" href="#contact">Contact me</a></p>
 </div>
+ <div class="slot" aria-hidden="true"></div>
  <div class="pull"><button id="apart" class="alt" type="button" aria-pressed="false">Take the rack apart</button><p class="hint">Or press and hold the rack. Drag to turn it, <span class="mouse">click</span><span class="touch">tap</span> a machine to open it.</p></div>
 </div></section>
 
@@ -54,6 +55,7 @@
  <h2>sitecheck</h2>
  <p class="live">Running on my server</p>
  <p>A public service that grades how well a website is protected, from A to F: HTTPS, certificate, security headers and cookies. Every push to main is tested, built into an image and deployed automatically, and rolls back if the new version fails its health check.</p>
+ <div class="slot" aria-hidden="true"></div>
  <form id="chk"><label for="host">Check a website on the rack</label>
   <div><input id="host" name="host" type="text" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="253" placeholder="example.com" required><button id="go">Check</button></div>
   <p class="mut" id="res" role="status">Type a domain and watch the screen on the unit.</p></form>
@@ -65,6 +67,7 @@
 <section id="netscan" class="blue"><div class="in"><div class="pad">
  <h2>netscan</h2>
  <p>An asynchronous network scanner for the command line. TCP connect scans without root, host discovery, banner grabbing for HTTP, SSH, FTP and SMTP, and export to JSON, CSV or XML. Takes single IPs, CIDR ranges or hostnames, with limits on speed and parallel connections.</p>
+ <div class="slot" aria-hidden="true"></div>
  <pre class="out" tabindex="0" role="region" aria-label="Example netscan output">$ netscan 127.0.0.1 -p 22,80,8080 --no-discovery
 
 Port  Proto  Service      Version / Banner
@@ -99,6 +102,7 @@ Hosts up 1 / 1</pre>
  <h2>Ship</h2>
  <p>One server runs everything here, and I set it up and look after it myself. Three paths keep it going. This one gets new code onto it.</p>
  <ol class="flow" id="f0"></ol>
+ <div class="slot" aria-hidden="true"></div>
  <div class="btns"><button id="push" type="button">git push</button><button id="broken" class="alt" type="button">Push a broken build</button></div>
  <p class="mut" id="say" role="status">Simulation. Push something and follow it into the rack.</p>
  <p id="real" hidden></p>
@@ -108,12 +112,14 @@ Hosts up 1 / 1</pre>
  <h2>Serve</h2>
  <p>What happens when someone opens the site.</p>
  <ol class="flow" id="f1"></ol>
+ <div class="slot" aria-hidden="true"></div>
  <p class="mut">Solid green squares run on my server, dashed ones are outside it.</p>
 </div></div></section>
 
 <section id="watch" class="black"><div class="in"><div class="pad">
  <h2>Watch</h2>
  <ol class="flow" id="f2"></ol>
+ <div class="slot" aria-hidden="true"></div>
  <img class="stat" src="https://sitecheck.aleksandersarkezi.com/status.svg?theme=dark" width="354" height="188" loading="lazy" alt="Live numbers from the server: site grades, certificate validity, time since the last deploy and monitor checks">
  <p class="mut">Live from the server. Grades and check counts come from the monitor, which runs every 6 hours. <a href="https://status.aleksandersarkezi.com">Uptime history</a></p>
 </div></div></section>
@@ -121,6 +127,7 @@ Hosts up 1 / 1</pre>
 <section id="break" class="black"><div class="in"><div class="pad">
  <h2>Break it</h2>
  <p>Every service on my server runs in its own container, and sooner or later one of them fails. Kill one and watch the rack: what goes down, what stays up, and how it recovers without me.</p>
+ <div class="slot" aria-hidden="true"></div>
  <div class="btns" id="kill"><button type="button" data-c="app">Kill app</button><button class="alt" type="button" data-c="monitor">Kill monitor</button><button class="alt" type="button" data-c="caddy">Kill caddy</button></div>
  <ol class="flow" id="f3"></ol>
  <p class="mut" id="fell" role="status">Simulation. Only the rack on this page breaks, the real server keeps running.</p>

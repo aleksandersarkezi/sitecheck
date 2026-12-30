@@ -71,8 +71,8 @@ $('kill').onclick=e=>{const b=e.target.closest('button');if(b)kill(b.dataset.c)}
 function crash(dt){if(!fail.on)return;fail.t+=dt;[...$('f3').children].forEach((li,i)=>{const on=fail.t>=WHEN[i];const ok=i>1||FAILS[fail.on].steps[i][2];li.classList.toggle('bad',on&&!ok);li.classList.toggle('lit',on&&!!ok)});
  if(fail.t>5){$('fell').textContent=FAILS[fail.on].end;fail.on=null;$('kill').querySelectorAll('button').forEach(b=>b.removeAttribute('aria-disabled'))}}
 
-// .dock keeps the strip for the rack at the bottom of phone screens, see rack.css
-const dock=document.documentElement.classList;dock.add('dock');
+// .has3d makes room for the rack between the text on phones, see rack.css
+const root=document.documentElement.classList;root.add('has3d');
 (async()=>{try{
 await Promise.race([Promise.all([document.fonts.load('850 90px Archivo','aŠ'),document.fonts.load('600 40px Archivo','aŠ')]),new Promise(r=>setTimeout(r,2500))]);
 
@@ -311,14 +311,20 @@ const lanes=LANES.map((l,i)=>{const g=new THREE.Group();g.rotation.y=[Math.PI/2,
 // ---- camera keyframes, one per section: target, yaw, pitch, box that must fit
 const uy=id=>units[id].y, T=Math.PI*2;
 const KEY={top:[[-.45,4,0],-.5,.13,8.6,9.4],about:[[.4,4.5,.6],-.62,.2,11.4,11.6],sitecheck:[[-.1,uy('sitecheck'),3.4],.3,.2,6.3,3.4],netscan:[[-.1,uy('netscan'),3.4],.12,.3,6.3,3.4],ship:[[0,4.1,0],Math.PI/2+.16,.06,8.3,9],serve:[[0,4.1,0],Math.PI+.16,.06,8.3,9],watch:[[0,4.1,0],Math.PI*1.5-.16,.06,8.3,9],break:[[0,4.1,0],T-.42,.1,8.3,9.4],experience:[[.2,7.1,2.4],.42,.34,6.4,3.8],skills:[[0,4.2,0],-.55,.55,8.6,9.6],contact:[[0,4.1,0],T-.5,.02,7.8,9.4]};
-const keys=secs.map(s=>KEY[s.id]);let W,H,F0,narrow,anch=[];
-let quality=1;const measure=()=>{W=innerWidth;H=cv.clientHeight;narrow=W<=820;{const c=getComputedStyle(document.documentElement);F0=Math.min(W,parseFloat(c.getPropertyValue('--w'))*parseFloat(c.fontSize))}R.setPixelRatio(Math.min(devicePixelRatio,narrow?1.75:2)*quality);R.setSize(W,H,false);cam.aspect=W/H;
- // on phones the canvas is only the strip at the bottom, H is its height and the rack stands in the middle of it
+// on phones the whole cabinet stays in the picture, with the machine of the section pulled out
+const PHONE={sitecheck:[[0,4.2,.4],.3,.14,8.8,9.6],netscan:[[0,4.2,.4],.14,.16,8.8,9.6]};
+const wideKeys=secs.map(s=>KEY[s.id]),phoneKeys=secs.map(s=>PHONE[s.id]||KEY[s.id]);let keys=wideKeys,W,H,F0,narrow,anch=[];
+// ---- phones: the rack stands in the text, once per section. Each place has its own 2D canvas that scrolls with the page like a picture,
+// so it can't lag behind the text. The one WebGL canvas draws out of sight and is copied into the places on screen.
+const places=[...document.querySelectorAll('.slot')].map(box=>{const el=box.appendChild(document.createElement('canvas')),id=box.closest('section').id;return{el,id,i:secs.findIndex(s=>s.id===id),x:el.getContext('2d'),top:0,out:[],open:0,shell:0,step2:0,drawn:false}});
+let slot=places[0],asked=null;
+let quality=1;const measure=()=>{W=innerWidth;narrow=W<=820;keys=narrow?phoneKeys:wideKeys;H=narrow?places[0].el.clientHeight:cv.clientHeight;{const c=getComputedStyle(document.documentElement);F0=Math.min(W,parseFloat(c.getPropertyValue('--w'))*parseFloat(c.fontSize))}R.setPixelRatio(Math.min(devicePixelRatio,narrow?1.75:2)*quality);R.setSize(W,H,false);cam.aspect=W/H;
+ places.forEach(s=>s.top=s.el.getBoundingClientRect().top+scrollY);
  if(narrow)cam.clearViewOffset();else cam.setViewOffset(W,H,-F0*.235,-24,W,H);
- anch=secs.map(s=>{const r=s.getBoundingClientRect(),t=r.top+scrollY;return narrow?t:Math.min(t+(r.height-H)/2,s.querySelector('.pad').getBoundingClientRect().top+scrollY-76)});anch[0]=0;const mxs=document.documentElement.scrollHeight-H;anch=anch.map(a=>Math.min(a,mxs))};
+ anch=secs.map(s=>{const r=s.getBoundingClientRect(),t=r.top+scrollY;return narrow?t:Math.min(t+(r.height-H)/2,s.querySelector('.pad').getBoundingClientRect().top+scrollY-76)});anch[0]=0;const mxs=document.documentElement.scrollHeight-innerHeight;anch=anch.map(a=>Math.min(a,mxs))};
 const fit=(w,h)=>{const t=Math.tan(cam.fov*Math.PI/360);return Math.max(h/2/t/(narrow?.9:.85),w/2/(t*cam.aspect)/(narrow?.92:.47*F0/W))};
 const ro=new ResizeObserver(measure);ro.observe(document.body);addEventListener('resize',measure);measure();
-const where=()=>{const y=scrollY;let i=0;while(i<anch.length-2&&y>=anch[i+1])i++;let t=Math.min(1,Math.max(0,(y-anch[i])/Math.max(1,anch[i+1]-anch[i])));if(narrow){t=Math.min(1,Math.max(0,(t-.55)/.45))}else t=Math.min(1,Math.max(0,(t-.12)/.76));return i+t*t*(3-2*t)};
+const where=()=>{const y=scrollY;let i=0;while(i<anch.length-2&&y>=anch[i+1])i++;let t=Math.min(1,Math.max(0,(y-anch[i])/Math.max(1,anch[i+1]-anch[i])));t=Math.min(1,Math.max(0,(t-.12)/.76));return i+t*t*(3-2*t)};
 let step2=0,want2=false,alarm=0,roll=0,held=0,px=-9,py=-9;let pos=where(),mx=0,my=0,sx=0,sy=0,yawOff=0,vel=0,drag=null,hover=null;
 const mix=(a,b,t)=>a+(b-a)*t;
 function camera(){const i=Math.min(keys.length-2,Math.floor(pos)),t=pos-i,a=keys[i],b=keys[i+1];
@@ -328,15 +334,18 @@ function camera(){const i=Math.min(keys.length-2,Math.floor(pos)),t=pos-i,a=keys
 
 // ---- pointer
 const ray=new THREE.Raycaster(),v2=new THREE.Vector2(),tip=$('tip');
-const pick=e=>{v2.set(e.clientX/W*2-1,1-(e.clientY-cv.getBoundingClientRect().top)/H*2);ray.setFromCamera(v2,cam);const h=ray.intersectObjects(bodies,false)[0];return h?h.object.userData.id:null};
+const pick=e=>{const r=e.currentTarget.getBoundingClientRect();v2.set((e.clientX-r.left)/W*2-1,1-(e.clientY-r.top)/H*2);ray.setFromCamera(v2,cam);const h=ray.intersectObjects(bodies,false)[0];return h?h.object.userData.id:null};
 addEventListener('pointermove',e=>{if(e.pointerType==='mouse'){px=e.clientX;py=e.clientY;mx=e.clientX/W*2-1;my=e.clientY/H*2-1}},{passive:true});
-cv.addEventListener('pointerdown',e=>{drag={x:e.clientX,y0:yawOff,m:0,t:performance.now()};cv.setPointerCapture(e.pointerId)});
-cv.addEventListener('pointermove',e=>{if(drag){const d=e.clientX-drag.x;drag.m=Math.max(drag.m,Math.abs(d));yawOff=drag.y0-d*.006;hover=null}else if(e.pointerType==='mouse')hover=pick(e);
- cv.style.cursor=drag?'grabbing':hover?'pointer':'grab';tip.style.opacity=hover?1:0;if(hover){const v=victim(hover);tip.textContent=v?'Kill '+v:units[hover].tip;tip.style.transform=`translate(${Math.min(W-190,e.clientX+16)}px,${e.clientY+16}px)`}});
+const surfaces=[cv,...places.map(s=>s.el)],on=(n,f)=>surfaces.forEach(c=>c.addEventListener(n,f));
+// the rack under the finger is the one that moves, until the page scrolls on
+const ask=e=>asked=places.find(s=>s.el===e.currentTarget)||null;addEventListener('scroll',()=>asked=null,{passive:true});
+on('pointerdown',e=>{ask(e);drag={x:e.clientX,y0:yawOff,m:0,t:performance.now()};e.currentTarget.setPointerCapture(e.pointerId)});
+on('pointermove',e=>{if(!drag)ask(e);if(drag){const d=e.clientX-drag.x;drag.m=Math.max(drag.m,Math.abs(d));yawOff=drag.y0-d*.006;hover=null}else if(e.pointerType==='mouse')hover=pick(e);
+ e.currentTarget.style.cursor=drag?'grabbing':hover?'pointer':'grab';tip.style.opacity=hover?1:0;if(hover){const v=victim(hover);tip.textContent=v?'Kill '+v:units[hover].tip;tip.style.transform=`translate(${Math.min(W-190,e.clientX+16)}px,${e.clientY+16}px)`}});
 const victim=id=>secs[Math.round(pos)].id==='break'&&Object.keys(FAILS).find(k=>FAILS[k].unit===id);
 const up=e=>{if(drag&&drag.m<6&&performance.now()-drag.t<280&&e.type==='pointerup'){const id=pick(e),v=victim(id);if(v)kill(v);else if(id){const s=$(units[id].go);scrollTo({top:anch[secs.indexOf(s)],behavior:reduce.matches?'auto':'smooth'})}}drag=null};
 addEventListener('scroll',()=>{if(hover){hover=null;tip.style.opacity=0}},{passive:true});
-cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);cv.addEventListener('pointerleave',()=>{hover=null;tip.style.opacity=0});
+on('pointerup',up);on('pointercancel',up);on('pointerleave',()=>{hover=null;tip.style.opacity=0});
 // in-page links land on the camera's anchor, not on the section edge
 // the name in the top bar links to "/", on this page that is a scroll to the top and not a reload
 document.addEventListener('click',e=>{if(e.target.closest('.mark')&&!(e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)){e.preventDefault();scrollTo({top:0,behavior:reduce.matches?'auto':'smooth'});history.replaceState(null,'','/');return}
@@ -364,7 +373,7 @@ if(!reduce.matches){document.querySelectorAll('section h2').forEach(h=>{const t=
 const seenHead=new IntersectionObserver(x=>x.forEach(e=>{if(e.isIntersecting)heads.get(e.target)?.()}),{rootMargin:'-45% 0px -45% 0px'});heads.forEach((f,s)=>seenHead.observe(s));
 const aboutP=document.querySelector('#about p'),words=[];
 if(!reduce.matches){const t=aboutP.textContent;aboutP.setAttribute('aria-label',t);aboutP.setAttribute('role','paragraph');aboutP.replaceChildren(...t.split(' ').flatMap(w=>{const b=document.createElement('span');b.setAttribute('aria-hidden','true');b.textContent=w;words.push(b);return[b,' ']}));
- const lightUp=()=>{const r=aboutP.getBoundingClientRect(),seen=innerHeight-(narrow?H:0),k=(seen*.92-r.top)/(seen*.42+r.height*.6);words.forEach((w,i)=>w.style.opacity=Math.min(1,Math.max(.16,(k*1.15-i/words.length)*6)))};addEventListener('scroll',lightUp,{passive:true});lightUp()}
+ const lightUp=()=>{const r=aboutP.getBoundingClientRect(),k=(innerHeight*.92-r.top)/(innerHeight*.42+r.height*.6);words.forEach((w,i)=>w.style.opacity=Math.min(1,Math.max(.16,(k*1.15-i/words.length)*6)))};addEventListener('scroll',lightUp,{passive:true});lightUp()}
 
 // ---- labels drawn over the rack: true facts about each machine, tied to it with a line
 const NS='http://www.w3.org/2000/svg',svg=$('hud'),mk=(n,p=svg)=>p.appendChild(document.createElementNS(NS,n)),v3=new THREE.Vector3();
@@ -386,12 +395,13 @@ function hud(id){
 
 // ---- frame
 let lean=0,leanY=4;const k0=(id,u)=>u.id===id;let scanP=1,termN=TL,lastId='',clock=0;const CT=new THREE.Color(),C1=new THREE.Color(0x4fbf88),C2=new THREE.Color(0xff7a45),RED=new THREE.Color(0xff3a1c);
-function frameAt(dt){clock+=dt;if(boot>=0&&!curtain)booting(dt);const still=reduce.matches,ease=k=>still?1:1-Math.exp(-dt*k);
- pos+=(where()-pos)*ease(7);if(still)pos=Math.round(where());
+// extra: a second rack on the same phone screen, it is drawn but moves no clocks and no simulation
+function frameAt(dt,extra=false,draw=true){if(!extra){clock+=dt;if(boot>=0&&!curtain)booting(dt)}const still=reduce.matches,ease=k=>still?1:1-Math.exp(-dt*k);
+ if(narrow)pos=slot.i;else{pos+=(where()-pos)*ease(7);if(still)pos=Math.round(where())}
  if(!still){sx+=(mx-sx)*ease(3);sy+=(my-sy)*ease(3)}
  if(!drag)yawOff+=(0-yawOff)*ease(2.2);
  const id=secs[Math.round(pos)].id;
- if(id!==lastId){if(!still){if(id==='sitecheck')scanP=0;if(id==='netscan')termN=0}lastId=id}
+ if(id!==lastId&&!extra){if(!still){if(id==='sitecheck')scanP=0;if(id==='netscan')termN=0}lastId=id}
  // a running check climbs towards 90 % and waits there for the server
  if(chk.fresh){chk.fresh=false;if(chk.busy)scanP=0;else scanP=Math.max(scanP,.9)}
  if(scanP<1){scanP=chk.busy?(still?.5:scanP+(.9-scanP)*ease(1.1)):still?1:Math.min(1,scanP+dt*.6);const c=tScan.image;scan(tScan.ctx,c.width,c.height,scanP,chk.shown);tScan.needsUpdate=true}
@@ -403,8 +413,8 @@ function frameAt(dt){clock+=dt;if(boot>=0&&!curtain)booting(dt);const still=redu
  if(want2&&pos>.6)pull(false);step2+=((want2||held&&calm?1:0)-step2)*ease(3.5);
  open+=(apart-open)*ease(apart>open?3.2:5);shell+=(Math.max(open,fly)-shell)*ease(6);
  for(const e of[-1,1]){wall[e].position.x=e*shell*1.55;wall[e].rotation.y=e*shell*-.1}roof.position.y=shell*1.15;roof.rotation.z=shell*.05;
- let near=null;const peek=nudging(dt,id);
- if(!still&&!drag&&boot<0&&calm&&px>=0){v2.set(px/W*2-1,1-py/H*2);ray.setFromCamera(v2,cam);const o=ray.ray,k=(2.4-o.origin.z)/o.direction.z,x=o.origin.x+o.direction.x*k,y=o.origin.y+o.direction.y*k;if(k>0&&Math.abs(x)<3.1&&y>-.3&&y<8.8)near=y}
+ let near=null;const peek=extra?0:nudging(dt,id);
+ if(!narrow&&!still&&!drag&&boot<0&&calm&&px>=0){v2.set(px/W*2-1,1-py/H*2);ray.setFromCamera(v2,cam);const o=ray.ray,k=(2.4-o.origin.z)/o.direction.z,x=o.origin.x+o.direction.x*k,y=o.origin.y+o.direction.y*k;if(k>0&&Math.abs(x)<3.1&&y>-.3&&y<8.8)near=y}
  lean+=((near==null?0:1)-lean)*ease(4);if(near!=null)leanY+=(near-leanY)*ease(9);
  order.forEach((u,i)=>{const breath=still||boot>=0?0:calm?.05*Math.max(0,Math.sin(clock*.7-i*.75)):0;
   u.want=Math.max(k0(id,u)?1.55:fail.on&&u.id===FAILS[fail.on].unit?1.1:u.id===hover?.6:0,u===units.sitecheck?peek:0,open*STAG[i],lean*.62*Math.exp(-Math.pow((u.y-leanY)/.72,2)),breath);u.out+=(u.want-u.out)*ease(5);
@@ -412,8 +422,8 @@ function frameAt(dt){clock+=dt;if(boot>=0&&!curtain)booting(dt);const still=redu
   u.g.position.set(q[0]*f,u.y+(q[1]+bob*.18)*f+bob*.035*open,u.out+q[2]*f);u.g.rotation.set(q[3]*f,(q[4]+bob*.08)*f+Math.sin(clock*.6+i)*.018*open,0);
   const g=Math.min(1,u.out*1.5)*(1-f)*u.pw*(.86+.14*Math.sin(clock*2+i));u.edge.visible=g>.01;u.edge.material.opacity=g*.85});
  if(!narrow){const o=-F0*(.235-.065*open*(calm&&step2>.01?step2:1-held));if(Math.abs(cam.view.offsetX-o)>.2){cam.view.offsetX=o;cam.updateProjectionMatrix()}}
- const v=still?0:Math.max(-1,Math.min(1,(where()-pos)*1.2));roll+=(v*.028-roll)*ease(5);if(!still)airing(dt,v*.5);
- run.flash=Math.max(0,run.flash-dt*.7);
+ const v=still||narrow?0:Math.max(-1,Math.min(1,(where()-pos)*1.2));roll+=(v*.028-roll)*ease(5);if(!still&&!extra)airing(dt,v*.5);
+ if(!extra)run.flash=Math.max(0,run.flash-dt*.7);
  const dead=fail.on&&boot<0?units[FAILS[fail.on].unit]:null,ft=fail.t,down=dead&&ft<UP;
  if(dead){const q=(ft-UP)/.7,p=q<=0?0:q>=1||still?1:q<.3?q/.3*.7:q<.5?.3:.3+(q-.5)*1.4;
   if(fail.fresh){fail.fresh=false;hot=1;if(!still)burst(dead,60)}
@@ -425,7 +435,7 @@ function frameAt(dt){clock+=dt;if(boot>=0&&!curtain)booting(dt);const still=redu
   strips.forEach(([m,,c])=>m.color.copy(c||(m.userData.base??=m.color.clone())).lerp(RED,k));rim.color.set(0xc9dcf0).lerp(RED,k);rim2.color.copy(rim.color);sun.intensity=SUN*(1-.62*alarm);S.environmentIntensity=ENV*(1-.6*alarm);rim.intensity=RIM*(1+1.1*k);rim2.intensity=RIM*.7*(1+1.6*k);order.forEach(u=>u.edge.material.color.set(0x9fd6ff).lerp(RED,u===dead?k:0))}
  leds.forEach(l=>{const on=still||run.flash>0||Math.sin(clock*l.rate*2+l.ph)>-.4,w=l.u?l.u.pw:1;const x=down&&l.u===dead;l.m.material.color.copy(x?RED:l.c).multiplyScalar(x?1:.12+.88*w*(on?1:.35));l.s.material.color.copy(x?RED:l.c);l.s.material.opacity=x?.9:(on?.8:.1)*w;l.s.scale.setScalar(.3+run.flash*.7)});
  banks.forEach(b=>{for(let i=0;i<b.n;i++){const on=b.quiet||still||run.flash>0||Math.sin(clock*b.rate*(1+(i*7%5)*.21)+i*2.4)>(i*3%4)*.3-.5;b.m.setColorAt(i,CT.copy(b.c).multiplyScalar((on?1:.1)*(.06+.94*b.u.pw)))}b.m.instanceColor.needsUpdate=true});
- const li=['ship','serve','watch'].indexOf(id);step(dt,li);crash(dt);
+ const li=['ship','serve','watch'].indexOf(id);if(!extra){step(dt,li);crash(dt)}
  lanes.forEach((l,i)=>{const want=Math.max(0,1-Math.abs(pos-secs.findIndex(s=>s.id===['ship','serve','watch'][i]))*1.7);l.g.visible=want>.01;if(!l.g.visible)return;
   l.g.position.y=(1-want)*-1.2;l.slabs.forEach((m,j)=>{const e=Math.min(1,Math.max(0,want*2-j*.22));m.scale.setScalar(Math.max(.001,e*e*(3-2*e)));
    const lit=run.lane===i&&(i===2?(run.p<=1.2?j<2&&run.p>=j-.05:j>1&&run.p>=j-.05):run.p>=j-.05),bad=run.mode==='bad'&&j===3&&lit;m.material.emissive.copy(bad?C2:C1);m.material.color.set(bad?0x7a3f28:LANES[i][j][2]?0x2f5a47:0x3a4347);m.material.emissiveIntensity+=((lit?.09:0)-m.material.emissiveIntensity)*ease(8)});
@@ -433,10 +443,25 @@ function frameAt(dt){clock+=dt;if(boot>=0&&!curtain)booting(dt);const still=redu
   l.pk.visible=want>.8&&!(i===2&&s===1&&f>.02);l.pk.position.set(mix(a.x,b.x,e)+1.75*(1-Math.sin(f*Math.PI)*.6),mix(a.y,b.y,e),mix(a.z,b.z,e)+Math.sin(f*Math.PI)*.35);l.pk.rotation.set(clock*1.3,clock*1.7,0);
   const col=run.mode==='bad'&&run.p>2.9||run.back&&run.mode==='bad'?C2:C1;l.pk.material.color.copy(col);l.sp.material.color.copy(col)});
 
- camera();hud(id);R.render(S,cam)}
+ if(!draw)return;
+ camera();if(!narrow)hud(id);R.render(S,cam)}
+// which places are on screen: the one nearest to the middle, or the one being touched, gets every frame, a second one every third
+const load=s=>{slot=s;order.forEach((u,i)=>u.out=s.out[i]||0);open=s.open;shell=s.shell;step2=s.step2};
+const keep=()=>{slot.out=order.map(u=>u.out);slot.open=open;slot.shell=shell;slot.step2=step2};
+const copy=()=>{const{el,x}=slot;if(el.width!==cv.width||el.height!==cv.height){el.width=cv.width;el.height=cv.height}else x.clearRect(0,0,el.width,el.height);x.drawImage(cv,0,0);slot.drawn=true};
+let turnNo=0;
+function phoneFrame(dt){turnNo++;
+ const mid=scrollY+innerHeight/2,off=s=>Math.abs(s.top+H/2-mid),seen=places.filter(s=>off(s)<(innerHeight+H)/2+40);
+ places.forEach(s=>{if(s.drawn&&!seen.includes(s))Object.assign(s,{drawn:false,out:[],open:0,shell:0,step2:0})});
+ const main=seen.includes(asked)?asked:seen.reduce((a,b)=>!a||off(b)<off(a)?b:a,null);
+ const mine=[drag,hover,want2,yawOff];
+ for(const s of seen)if(s!==main&&(!s.drawn||turnNo%3===0)){drag=hover=null;want2=false;yawOff=0;load(s);frameAt(dt*(s.drawn?3:1),true);copy();keep()}
+ [drag,hover,want2,yawOff]=mine;
+ // with no rack on screen the simulations still run, only nothing is drawn
+ load(main||slot);frameAt(dt,false,!!main);if(main)copy();keep()}
 // slow graphics card: first fewer pixels, then shadows on every fourth frame
 let slow=0,seen=0;const watch=ms=>{if(ms>250||quality<.6)return;seen++;if(ms>27)slow++;if(seen<90)return;if(slow>55){quality=quality===1?.75:.55;if(quality<.6)R.shadowMap.autoUpdate=false;measure()}seen=slow=0};
-let last=0,count=0,stop=false;const loop=n=>{if(stop)return;const dt=Math.min(.05,(n-last)/1000||.016);if(!document.hidden)watch(n-last);last=n;if(!R.shadowMap.autoUpdate&&count++%4===0)R.shadowMap.needsUpdate=true;if(!document.hidden)frameAt(dt);requestAnimationFrame(loop)};
+let last=0,count=0,stop=false;const loop=n=>{if(stop)return;const dt=Math.min(.05,(n-last)/1000||.016);if(!document.hidden)watch(n-last);last=n;if(!R.shadowMap.autoUpdate&&count++%4===0)R.shadowMap.needsUpdate=true;if(!document.hidden)(narrow?phoneFrame:frameAt)(dt);requestAnimationFrame(loop)};
 requestAnimationFrame(n=>{loop(n);rb.ready()});$('load').remove();
-}catch(err){console.error(err);dock.remove('dock');rb.ready();$('load').textContent='The 3D rack could not load here. Everything else on the page still works.';$('c').remove();
+}catch(err){console.error(err);root.remove('has3d');rb.ready();$('load').textContent='The 3D rack could not load here. Everything else on the page still works.';$('c').remove();
  let l=performance.now();setInterval(()=>{const n=performance.now();const d=Math.min(.1,(n-l)/1000);step(d,-1);crash(d);l=n},50)}})();
