@@ -18,7 +18,7 @@ committed, so the server and the deploy workflow need no Node.
 
 ## How the script works
 - Each `<section>` has a camera keyframe in `KEY`, looked up by section id. Adding or removing a section means adding or removing its key.
-- On phones (up to 820px) the canvas is a strip at the bottom of the screen, `--dock` in `rack.css`, and the text scrolls above it. `rack.js` sets the `dock` class and removes it when WebGL fails.
+- On phones (up to 820px) the rack stands in the text: every `.slot` in `index.html` gets a 2D canvas and `phoneFrame` copies the WebGL picture into the ones on screen. The Ship, Serve and Watch lists are only for screen readers there, the steps are on the rack. `rack.js` sets the `has3d` class and removes it when WebGL fails.
 - `--w` in `rack.css` is the widest the page gets (90rem, 1440px). Text, top bar and rack all follow it, `rack.js` reads it as `F0`.
 - `nudging` slides the sitecheck unit out once, a few seconds after the start, as a hint that machines can be clicked.
 - `build('midnight')` makes the cabinet. `STY` also holds `graphite` and `silver`.
