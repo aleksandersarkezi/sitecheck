@@ -104,19 +104,23 @@ jobs:
           find deploy/site -type f \( -name '*.js' -o -name '*.css' -o -name '*.svg' \) \
             -exec gzip -9 -k -n {} \; -exec zstd -19 -q -k {} \;
 
-      - name: Upload stack files and roll out
+      - name: Upload the site and roll out
         if: steps.secrets.outputs.ready == 'true'
         env:
           HOST: ${{ secrets.VPS_HOST }}
           USER: ${{ secrets.VPS_USER }}
           TAG: ${{ needs.build.outputs.tag }}
         run: |
-          SSH="ssh -i ~/.ssh/deploy_key -o IdentitiesOnly=yes"
-          rsync -az -e "$SSH" deploy/docker-compose.yml deploy/Caddyfile deploy/deploy.sh \
-            "$USER@$HOST:~/sitecheck/"
-          # The static home page; --delete removes files that were deleted in git.
-          rsync -az --delete -e "$SSH" deploy/site/ "$USER@$HOST:~/sitecheck/site/"
-          $SSH "$USER@$HOST" "bash ~/sitecheck/deploy.sh '$TAG'"
+          # The key has a forced command on the server: whatever is sent here is
+          # only read as an image tag, with a tar of the site on stdin. The files
+          # in config/ are compared with the server, never installed.
+          mkdir -p upload/config
+          cp -r deploy/site upload/site
+          cp deploy/docker-compose.yml deploy/Caddyfile upload/config/
+          cp deploy/deploy.sh upload/config/sitecheck-deploy
+          cp deploy/update.sh upload/config/sitecheck-update
+          tar -C upload -cf - site config |
+            ssh -i ~/.ssh/deploy_key -o IdentitiesOnly=yes "$USER@$HOST" "$TAG"
 
       - name: Clean up key
         if: always()
