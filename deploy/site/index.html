@@ -91,6 +91,7 @@ Hosts up 1 / 1</pre>
  <dl class="rows">
  <div><dt>Infrastructure</dt><dd>Linux servers, Docker and Docker Compose, Caddy, Let's Encrypt, SSH hardening, firewalls, Cloudflare DNS</dd></div>
  <div><dt>Automation</dt><dd>GitHub Actions, Git, automated tests, deploys with rollback</dd></div>
+ <div><dt>Monitoring</dt><dd>Prometheus, Grafana, Loki, Alertmanager, alerts to Discord</dd></div>
  <div><dt>Learning now</dt><dd>Kubernetes: deployments, probes, rolling updates and autoscaling on a local kind cluster</dd></div>
  <div><dt>Networks</dt><dd>IPv4 and IPv6, subnetting, VLANs, Cisco switch configuration</dd></div>
  <div><dt>Programming</dt><dd>Python, C#, C++, SQL, HTML, CSS, JavaScript</dd></div>
@@ -100,7 +101,7 @@ Hosts up 1 / 1</pre>
 
 <section id="ship" class="black"><div class="in"><div class="pad">
  <h2>Ship</h2>
- <p>One server runs everything here, and I set it up and look after it myself. Three paths keep it going. This one gets new code onto it.</p>
+ <p>One server runs everything here, and I set it up and look after it myself. Three paths keep it going. This one gets new code onto it. The key GitHub Actions uses can only start a deploy, nothing else.</p>
  <ol class="flow" id="f0"></ol>
  <div class="slot" aria-hidden="true"></div>
  <div class="btns"><button id="push" type="button">git push</button><button id="broken" class="alt" type="button">Push a broken build</button></div>
@@ -122,6 +123,8 @@ Hosts up 1 / 1</pre>
  <div class="slot" aria-hidden="true"></div>
  <img class="stat" src="https://sitecheck.aleksandersarkezi.com/status.svg?theme=dark" width="354" height="188" loading="lazy" alt="Live numbers from the server: site grades, certificate validity, time since the last deploy and monitor checks">
  <p class="mut">Live from the server. Grades and check counts come from the monitor, which runs every 6 hours. <a href="https://status.aleksandersarkezi.com">Uptime history</a></p>
+ <p>Prometheus, Grafana and Loki watch the server itself and send alerts to Discord. The monitoring once stayed down for 12 days without telling me, so now an outside service watches it too. Logs are also copied off the server.</p>
+ <p class="links"><a href="https://github.com/aleksandersarkezi/infra-platform">Monitoring setup on GitHub</a></p>
 </div></div></section>
 
 <section id="break" class="black"><div class="in"><div class="pad">
